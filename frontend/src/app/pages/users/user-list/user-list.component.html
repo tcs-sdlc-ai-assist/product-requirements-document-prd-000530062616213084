@@ -1,0 +1,411 @@
+<div class="user-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h2>Users</h2>
+    <button
+      class="btn-primary"
+      (click)="navigateToCreate()"
+      type="button"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Create User
+    </button>
+  </div>
+
+  <!-- Search bar -->
+  <div class="search-bar">
+    <div class="search-input-wrapper">
+      <svg
+        class="search-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        placeholder="Search users by username, city..."
+        [ngModel]="search"
+        (ngModelChange)="onSearch($event)"
+        class="search-input"
+        aria-label="Search users"
+      />
+    </div>
+  </div>
+
+  <!-- Filter row -->
+  <div class="filter-row">
+    <div class="filter-group">
+      <label for="countryFilter" class="sr-only">Country</label>
+      <select
+        id="countryFilter"
+        [(ngModel)]="countryFilter"
+        (ngModelChange)="onFilter()"
+        class="filter-select"
+        aria-label="Filter by country"
+      >
+        <option value="">All Countries</option>
+        <option value="India">India</option>
+        <option value="USA">USA</option>
+        <option value="UK">UK</option>
+        <option value="Canada">Canada</option>
+        <option value="Australia">Australia</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="educationFilter" class="sr-only">Education</label>
+      <select
+        id="educationFilter"
+        [(ngModel)]="educationFilter"
+        (ngModelChange)="onFilter()"
+        class="filter-select"
+        aria-label="Filter by education"
+      >
+        <option value="">All Education</option>
+        <option value="High School">High School</option>
+        <option value="Bachelor">Bachelor</option>
+        <option value="Master">Master</option>
+        <option value="PhD">PhD</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="statusFilter" class="sr-only">Status</label>
+      <select
+        id="statusFilter"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="onFilter()"
+        class="filter-select"
+        aria-label="Filter by status"
+      >
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="errorMessage && !loading" class="error-state" role="alert">
+    <p>{{ errorMessage }}</p>
+    <button class="btn-secondary" (click)="loadUsers()" type="button">
+      Retry
+    </button>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div *ngIf="loading" class="table-wrapper">
+    <table class="data-table" aria-label="Users loading">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Aadhaar</th>
+          <th>PAN</th>
+          <th>City</th>
+          <th>Country</th>
+          <th>Education</th>
+          <th>Status</th>
+          <th>Role</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of [1, 2, 3, 4, 5]">
+          <td><span class="skeleton skeleton-text"></span></td>
+          <td><span class="skeleton skeleton-text"></span></td>
+          <td><span class="skeleton skeleton-text"></span></td>
+          <td><span class="skeleton skeleton-text"></span></td>
+          <td><span class="skeleton skeleton-text"></span></td>
+          <td><span class="skeleton skeleton-text"></span></td>
+          <td><span class="skeleton skeleton-badge"></span></td>
+          <td><span class="skeleton skeleton-text"></span></td>
+          <td><span class="skeleton skeleton-actions"></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!loading && !errorMessage && users.length === 0" class="empty-state">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="48"
+      height="48"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="empty-icon"
+    >
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+      <circle cx="9" cy="7" r="4"></circle>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+    </svg>
+    <p class="empty-title">No users found</p>
+    <p class="empty-description">
+      {{ search || countryFilter || educationFilter || statusFilter
+        ? 'Try adjusting your search or filters.'
+        : 'Get started by creating a new user.' }}
+    </p>
+    <button
+      *ngIf="!search && !countryFilter && !educationFilter && !statusFilter"
+      class="btn-primary"
+      (click)="navigateToCreate()"
+      type="button"
+    >
+      Create User
+    </button>
+  </div>
+
+  <!-- Data table -->
+  <div
+    *ngIf="!loading && !errorMessage && users.length > 0"
+    class="table-wrapper"
+  >
+    <table class="data-table" aria-label="Users">
+      <thead>
+        <tr>
+          <th
+            scope="col"
+            class="sortable"
+            (click)="onSort('username')"
+            [attr.aria-sort]="sortBy === 'username' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+          >
+            <span class="th-content">
+              Username
+              <span class="sort-indicator">{{ getSortIcon('username') }}</span>
+            </span>
+          </th>
+          <th scope="col">Aadhaar</th>
+          <th scope="col">PAN</th>
+          <th
+            scope="col"
+            class="sortable"
+            (click)="onSort('city')"
+            [attr.aria-sort]="sortBy === 'city' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+          >
+            <span class="th-content">
+              City
+              <span class="sort-indicator">{{ getSortIcon('city') }}</span>
+            </span>
+          </th>
+          <th
+            scope="col"
+            class="sortable"
+            (click)="onSort('country')"
+            [attr.aria-sort]="sortBy === 'country' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+          >
+            <span class="th-content">
+              Country
+              <span class="sort-indicator">{{ getSortIcon('country') }}</span>
+            </span>
+          </th>
+          <th
+            scope="col"
+            class="sortable"
+            (click)="onSort('education')"
+            [attr.aria-sort]="sortBy === 'education' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+          >
+            <span class="th-content">
+              Education
+              <span class="sort-indicator">{{ getSortIcon('education') }}</span>
+            </span>
+          </th>
+          <th scope="col">Status</th>
+          <th
+            scope="col"
+            class="sortable"
+            (click)="onSort('role')"
+            [attr.aria-sort]="sortBy === 'role' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+          >
+            <span class="th-content">
+              Role
+              <span class="sort-indicator">{{ getSortIcon('role') }}</span>
+            </span>
+          </th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users; trackBy: trackByUserId">
+          <td class="cell-username">{{ user.username }}</td>
+          <td class="cell-mono">{{ maskAadhaar(user.aadhaar) }}</td>
+          <td class="cell-mono">{{ maskPan(user.pan) }}</td>
+          <td>{{ user.city }}</td>
+          <td>{{ user.country }}</td>
+          <td>{{ user.education }}</td>
+          <td>
+            <span
+              class="status-badge"
+              [class.status-active]="user.isActive"
+              [class.status-inactive]="!user.isActive"
+              role="status"
+            >
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>{{ user.role }}</td>
+          <td class="cell-actions">
+            <button
+              class="btn-ghost btn-sm"
+              (click)="navigateToEdit(user.id)"
+              type="button"
+              [attr.aria-label]="'Edit ' + user.username"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              Edit
+            </button>
+            <button
+              *ngIf="user.isActive"
+              class="btn-ghost btn-sm btn-danger"
+              (click)="onDeactivate(user.id)"
+              type="button"
+              [attr.aria-label]="'Deactivate ' + user.username"
+            >
+              Deactivate
+            </button>
+            <button
+              *ngIf="!user.isActive"
+              class="btn-ghost btn-sm btn-success"
+              (click)="onActivate(user.id)"
+              type="button"
+              [attr.aria-label]="'Activate ' + user.username"
+            >
+              Activate
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div
+    *ngIf="!loading && !errorMessage && users.length > 0"
+    class="pagination-bar"
+  >
+    <div class="pagination-info">
+      Showing {{ startRecord }}–{{ endRecord }} of {{ total }}
+    </div>
+
+    <div class="pagination-controls">
+      <div class="page-size-selector">
+        <label for="pageSizeSelect" class="page-size-label">Rows:</label>
+        <select
+          id="pageSizeSelect"
+          [ngModel]="pageSize"
+          (ngModelChange)="onPageSizeChange($event)"
+          class="page-size-select"
+          aria-label="Rows per page"
+        >
+          <option *ngFor="let opt of pageSizeOptions" [ngValue]="opt">
+            {{ opt }}
+          </option>
+        </select>
+      </div>
+
+      <nav aria-label="Pagination">
+        <ul class="pagination">
+          <li>
+            <button
+              class="page-btn"
+              [disabled]="page === 1"
+              (click)="onPageChange(1)"
+              type="button"
+              aria-label="First page"
+            >
+              «
+            </button>
+          </li>
+          <li>
+            <button
+              class="page-btn"
+              [disabled]="page === 1"
+              (click)="onPageChange(page - 1)"
+              type="button"
+              aria-label="Previous page"
+            >
+              ‹
+            </button>
+          </li>
+          <li *ngFor="let p of pageNumbers">
+            <button
+              class="page-btn"
+              [class.page-btn-active]="p === page"
+              [attr.aria-current]="p === page ? 'page' : null"
+              (click)="onPageChange(p)"
+              type="button"
+            >
+              {{ p }}
+            </button>
+          </li>
+          <li>
+            <button
+              class="page-btn"
+              [disabled]="page === totalPages"
+              (click)="onPageChange(page + 1)"
+              type="button"
+              aria-label="Next page"
+            >
+              ›
+            </button>
+          </li>
+          <li>
+            <button
+              class="page-btn"
+              [disabled]="page === totalPages"
+              (click)="onPageChange(totalPages)"
+              type="button"
+              aria-label="Last page"
+            >
+              »
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

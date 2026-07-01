@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+bin/
+obj/
+out-tsc/
+
+# Environment files
+.env
+
+# IDE / Editor
+*.user
+.vs/
+.idea/
+*.swp
+*.swo
+
+# Angular
+.angular/
+
+# Python
+__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test / Coverage
+coverage/
+.pytest_cache/
+
+# Logs
+*.log

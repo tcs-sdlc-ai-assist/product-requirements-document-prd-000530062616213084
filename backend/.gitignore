@@ -1,0 +1,21 @@
+## .NET build artifacts
+bin/
+obj/
+
+## Visual Studio
+*.user
+.vs/
+
+## IDE
+*.suo
+*.sln.docstates
+
+## User-specific settings
+appsettings.Development.json
+
+## Environment files
+.env
+
+## OS files
+.DS_Store
+Thumbs.db

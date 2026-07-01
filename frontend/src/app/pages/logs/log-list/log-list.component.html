@@ -1,0 +1,320 @@
+<div class="log-list-wrapper">
+  <!-- Header -->
+  <div class="page-header">
+    <h2 class="page-title">Audit Logs</h2>
+    <p class="page-subtitle">Track and review all system activity</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-row">
+    <div class="filter-field">
+      <label for="filter-user-id">User ID</label>
+      <input
+        id="filter-user-id"
+        type="text"
+        placeholder="Filter by User ID"
+        [(ngModel)]="userIdFilter"
+        (keyup.enter)="onFilter()"
+      />
+    </div>
+
+    <div class="filter-field">
+      <label for="filter-action">Action</label>
+      <select
+        id="filter-action"
+        [(ngModel)]="actionFilter"
+        (ngModelChange)="onFilter()"
+      >
+        <option value="">All Actions</option>
+        <option *ngFor="let action of actions" [value]="action">
+          {{ getActionLabel(action) }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="filter-status">Status</label>
+      <select
+        id="filter-status"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="onFilter()"
+      >
+        <option value="">All Statuses</option>
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ status }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button
+        type="button"
+        class="btn-filter"
+        (click)="onFilter()"
+        [disabled]="isLoading"
+      >
+        <svg
+          class="btn-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        Search
+      </button>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div
+    *ngIf="errorMessage && !isLoading"
+    class="error-banner"
+    role="alert"
+    aria-live="assertive"
+  >
+    <svg
+      class="error-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <span>{{ errorMessage }}</span>
+    <button type="button" class="btn-retry" (click)="onRetry()">Retry</button>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div *ngIf="isLoading" class="table-container" aria-busy="true">
+    <table class="data-table" aria-label="Audit logs loading">
+      <thead>
+        <tr>
+          <th scope="col">User ID</th>
+          <th scope="col">Action</th>
+          <th scope="col">Status</th>
+          <th scope="col">Timestamp</th>
+          <th scope="col">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of [1, 2, 3, 4, 5]" class="skeleton-row">
+          <td><div class="skeleton skeleton-text"></div></td>
+          <td><div class="skeleton skeleton-text"></div></td>
+          <td><div class="skeleton skeleton-badge"></div></td>
+          <td><div class="skeleton skeleton-text"></div></td>
+          <td><div class="skeleton skeleton-text-long"></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty state -->
+  <div
+    *ngIf="!isLoading && !errorMessage && logs.length === 0"
+    class="empty-state"
+  >
+    <svg
+      class="empty-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+      <polyline points="10 9 9 9 8 9" />
+    </svg>
+    <p class="empty-title">No audit logs found</p>
+    <p class="empty-description">
+      <span *ngIf="userIdFilter || actionFilter || statusFilter">
+        Try adjusting your filters to see more results.
+      </span>
+      <span *ngIf="!userIdFilter && !actionFilter && !statusFilter">
+        Audit logs will appear here as system activity occurs.
+      </span>
+    </p>
+  </div>
+
+  <!-- Data table -->
+  <div
+    *ngIf="!isLoading && !errorMessage && logs.length > 0"
+    class="table-container"
+  >
+    <table class="data-table" aria-label="Audit logs">
+      <thead>
+        <tr>
+          <th scope="col">
+            <button
+              type="button"
+              class="sort-btn"
+              (click)="onSort('userId')"
+              [attr.aria-sort]="sortBy === 'userId' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+            >
+              User ID
+              <span class="sort-icon" aria-hidden="true">{{ getSortIcon('userId') }}</span>
+            </button>
+          </th>
+          <th scope="col">
+            <button
+              type="button"
+              class="sort-btn"
+              (click)="onSort('action')"
+              [attr.aria-sort]="sortBy === 'action' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+            >
+              Action
+              <span class="sort-icon" aria-hidden="true">{{ getSortIcon('action') }}</span>
+            </button>
+          </th>
+          <th scope="col">
+            <button
+              type="button"
+              class="sort-btn"
+              (click)="onSort('status')"
+              [attr.aria-sort]="sortBy === 'status' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+            >
+              Status
+              <span class="sort-icon" aria-hidden="true">{{ getSortIcon('status') }}</span>
+            </button>
+          </th>
+          <th scope="col">
+            <button
+              type="button"
+              class="sort-btn"
+              (click)="onSort('timestamp')"
+              [attr.aria-sort]="sortBy === 'timestamp' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'"
+            >
+              Timestamp
+              <span class="sort-icon" aria-hidden="true">{{ getSortIcon('timestamp') }}</span>
+            </button>
+          </th>
+          <th scope="col">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let log of logs">
+          <td class="cell-mono">{{ log.userId }}</td>
+          <td>
+            <span class="action-label">{{ getActionLabel(log.action) }}</span>
+          </td>
+          <td>
+            <span
+              class="status-badge"
+              [ngClass]="{
+                'status-success': log.status === 'Success',
+                'status-failure': log.status === 'Failure'
+              }"
+              role="status"
+            >
+              {{ log.status }}
+            </span>
+          </td>
+          <td class="cell-timestamp">
+            {{ log.timestamp | date: 'medium' }}
+          </td>
+          <td class="cell-details">
+            <span
+              class="details-text"
+              [class.details-truncated]="shouldTruncate(log.details) && !isExpanded(log.id)"
+            >
+              {{ getDisplayDetails(log) }}
+            </span>
+            <button
+              *ngIf="shouldTruncate(log.details)"
+              type="button"
+              class="btn-expand"
+              (click)="toggleDetails(log.id)"
+              [attr.aria-expanded]="isExpanded(log.id)"
+            >
+              {{ isExpanded(log.id) ? 'Show less' : 'Show more' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div
+    *ngIf="!isLoading && !errorMessage && logs.length > 0"
+    class="pagination-bar"
+  >
+    <div class="pagination-info">
+      Showing {{ showingFrom }}–{{ showingTo }} of {{ total }}
+    </div>
+
+    <div class="pagination-size">
+      <label for="page-size-select" class="sr-only">Rows per page</label>
+      <select
+        id="page-size-select"
+        [ngModel]="pageSize"
+        (ngModelChange)="onPageSizeChange($event)"
+      >
+        <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
+          {{ size }} / page
+        </option>
+      </select>
+    </div>
+
+    <nav class="pagination-nav" aria-label="Audit log pagination">
+      <button
+        type="button"
+        class="page-btn"
+        [disabled]="page === 1"
+        (click)="onPageChange(1)"
+        aria-label="First page"
+      >
+        «
+      </button>
+      <button
+        type="button"
+        class="page-btn"
+        [disabled]="page === 1"
+        (click)="onPageChange(page - 1)"
+        aria-label="Previous page"
+      >
+        ‹
+      </button>
+
+      <button
+        *ngFor="let p of pages"
+        type="button"
+        class="page-btn"
+        [class.page-btn-active]="p === page"
+        [attr.aria-current]="p === page ? 'page' : null"
+        (click)="onPageChange(p)"
+      >
+        {{ p }}
+      </button>
+
+      <button
+        type="button"
+        class="page-btn"
+        [disabled]="page === totalPages"
+        (click)="onPageChange(page + 1)"
+        aria-label="Next page"
+      >
+        ›
+      </button>
+      <button
+        type="button"
+        class="page-btn"
+        [disabled]="page === totalPages"
+        (click)="onPageChange(totalPages)"
+        aria-label="Last page"
+      >
+        »
+      </button>
+    </nav>
+  </div>
+</div>

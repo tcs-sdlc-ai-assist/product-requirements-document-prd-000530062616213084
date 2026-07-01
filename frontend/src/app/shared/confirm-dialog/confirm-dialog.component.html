@@ -1,0 +1,30 @@
+<div
+  *ngIf="isOpen"
+  class="dialog-overlay"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="titleId"
+  (click)="onOverlayClick($event)"
+>
+  <div class="dialog-box">
+    <h3 class="dialog-title" [id]="titleId">{{ title }}</h3>
+    <p class="dialog-message">{{ message }}</p>
+
+    <div class="dialog-actions">
+      <button
+        class="btn-cancel"
+        type="button"
+        (click)="onCancel()"
+      >
+        Cancel
+      </button>
+      <button
+        class="btn-confirm"
+        type="button"
+        (click)="onConfirm()"
+      >
+        Confirm
+      </button>
+    </div>
+  </div>
+</div>

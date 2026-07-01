@@ -1,0 +1,20 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-empty-state',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './empty-state.component.html',
+  styleUrls: ['./empty-state.component.css']
+})
+export class EmptyStateComponent {
+  @Input() icon?: string;
+  @Input() message = 'No data available';
+  @Input() actionLabel?: string;
+  @Output() actionClick = new EventEmitter<void>();
+
+  onAction(): void {
+    this.actionClick.emit();
+  }
+}

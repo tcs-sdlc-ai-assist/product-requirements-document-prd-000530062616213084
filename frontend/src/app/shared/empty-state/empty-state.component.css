@@ -1,0 +1,58 @@
+/* ============================================================
+   EmptyState — Centered placeholder with icon, message, action
+   ============================================================ */
+
+:host {
+  display: block;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12, 48px) var(--space-4, 16px);
+  text-align: center;
+}
+
+.empty-icon {
+  color: var(--color-text-secondary, #6b7280);
+  margin-bottom: var(--space-4, 16px);
+}
+
+.empty-icon svg {
+  width: 48px;
+  height: 48px;
+  stroke-width: 1.5;
+}
+
+.empty-message {
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--font-weight-normal, 400);
+  color: var(--color-text-secondary, #6b7280);
+  line-height: var(--leading-normal, 1.5);
+  max-width: 320px;
+  margin: 0;
+}
+
+.empty-action {
+  margin-top: var(--space-4, 16px);
+  padding: var(--space-2, 8px) var(--space-4, 16px);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--font-weight-medium, 500);
+  color: #ffffff;
+  background-color: var(--color-accent, #3b82f6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 6px);
+  cursor: pointer;
+  transition: background-color var(--duration-fast, 120ms) var(--ease-out, ease-out);
+}
+
+.empty-action:hover {
+  background-color: var(--color-accent-hover, #2563eb);
+}
+
+.empty-action:focus-visible {
+  outline: 2px solid var(--color-ring, #3b82f6);
+  outline-offset: 2px;
+}

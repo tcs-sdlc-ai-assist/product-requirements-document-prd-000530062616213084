@@ -1,0 +1,289 @@
+<div class="form-wrapper">
+  <div *ngIf="isLoading" class="loading-state">
+    <svg
+      class="spinner"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" />
+    </svg>
+    <span>Loading user data…</span>
+  </div>
+
+  <div *ngIf="!isLoading" class="form-card">
+    <h2 class="form-title">{{ isEditMode ? 'Edit User' : 'Create User' }}</h2>
+    <p class="form-subtitle">
+      {{ isEditMode ? 'Update user information below' : 'Fill in the details to create a new user' }}
+    </p>
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
+      <div class="form-grid">
+        <!-- Username -->
+        <div class="form-field">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            [readonly]="isEditMode"
+            [class.readonly]="isEditMode"
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="username.touched && username.invalid"
+            [attr.aria-describedby]="username.touched && username.invalid ? 'username-error' : null"
+          />
+          <div
+            *ngIf="username.touched && username.errors?.['required']"
+            id="username-error"
+            class="field-error"
+            role="alert"
+          >
+            Username is required
+          </div>
+          <div
+            *ngIf="username.touched && !username.errors?.['required'] && username.errors?.['minlength']"
+            id="username-error"
+            class="field-error"
+            role="alert"
+          >
+            Username must be at least 3 characters
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-field">
+          <label for="password">
+            Password
+            <span *ngIf="isEditMode" class="optional-label">(optional)</span>
+          </label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            [attr.aria-required]="!isEditMode"
+            [attr.aria-invalid]="password.touched && password.invalid"
+            [attr.aria-describedby]="password.touched && password.invalid ? 'password-error' : 'password-hint'"
+          />
+          <div id="password-hint" class="field-hint">
+            <span *ngIf="!isEditMode">Min 8 chars, uppercase, lowercase, digit, special character</span>
+            <span *ngIf="isEditMode">Leave blank to keep current password</span>
+          </div>
+          <div
+            *ngIf="password.touched && password.errors?.['required']"
+            id="password-error"
+            class="field-error"
+            role="alert"
+          >
+            Password is required
+          </div>
+          <div
+            *ngIf="password.touched && !password.errors?.['required'] && password.errors?.['minlength']"
+            id="password-error"
+            class="field-error"
+            role="alert"
+          >
+            Password must be at least 8 characters
+          </div>
+          <div
+            *ngIf="password.touched && !password.errors?.['required'] && !password.errors?.['minlength'] && password.errors?.['pattern']"
+            id="password-error"
+            class="field-error"
+            role="alert"
+          >
+            Must include uppercase, lowercase, digit, and special character
+          </div>
+        </div>
+
+        <!-- Aadhaar -->
+        <div class="form-field">
+          <label for="aadhaar">Aadhaar Number</label>
+          <input
+            id="aadhaar"
+            type="text"
+            formControlName="aadhaar"
+            maxlength="12"
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="aadhaar.touched && aadhaar.invalid"
+            [attr.aria-describedby]="aadhaar.touched && aadhaar.invalid ? 'aadhaar-error' : 'aadhaar-hint'"
+          />
+          <div id="aadhaar-hint" class="field-hint">12-digit numeric identifier</div>
+          <div
+            *ngIf="aadhaar.touched && aadhaar.errors?.['required']"
+            id="aadhaar-error"
+            class="field-error"
+            role="alert"
+          >
+            Aadhaar number is required
+          </div>
+          <div
+            *ngIf="aadhaar.touched && !aadhaar.errors?.['required'] && aadhaar.errors?.['pattern']"
+            id="aadhaar-error"
+            class="field-error"
+            role="alert"
+          >
+            Must be exactly 12 digits
+          </div>
+        </div>
+
+        <!-- PAN -->
+        <div class="form-field">
+          <label for="pan">PAN Number</label>
+          <input
+            id="pan"
+            type="text"
+            formControlName="pan"
+            maxlength="10"
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="pan.touched && pan.invalid"
+            [attr.aria-describedby]="pan.touched && pan.invalid ? 'pan-error' : 'pan-hint'"
+          />
+          <div id="pan-hint" class="field-hint">Format: AAAAA9999A (5 letters, 4 digits, 1 letter)</div>
+          <div
+            *ngIf="pan.touched && pan.errors?.['required']"
+            id="pan-error"
+            class="field-error"
+            role="alert"
+          >
+            PAN number is required
+          </div>
+          <div
+            *ngIf="pan.touched && !pan.errors?.['required'] && pan.errors?.['pattern']"
+            id="pan-error"
+            class="field-error"
+            role="alert"
+          >
+            Invalid PAN format (e.g. ABCDE1234F)
+          </div>
+        </div>
+
+        <!-- City -->
+        <div class="form-field">
+          <label for="city">City</label>
+          <input
+            id="city"
+            type="text"
+            formControlName="city"
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="city.touched && city.invalid"
+            [attr.aria-describedby]="city.touched && city.invalid ? 'city-error' : null"
+          />
+          <div
+            *ngIf="city.touched && city.errors?.['required']"
+            id="city-error"
+            class="field-error"
+            role="alert"
+          >
+            City is required
+          </div>
+        </div>
+
+        <!-- Country -->
+        <div class="form-field">
+          <label for="country">Country</label>
+          <input
+            id="country"
+            type="text"
+            formControlName="country"
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="country.touched && country.invalid"
+            [attr.aria-describedby]="country.touched && country.invalid ? 'country-error' : null"
+          />
+          <div
+            *ngIf="country.touched && country.errors?.['required']"
+            id="country-error"
+            class="field-error"
+            role="alert"
+          >
+            Country is required
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="form-field">
+          <label for="education">Education</label>
+          <select
+            id="education"
+            formControlName="education"
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="education.touched && education.invalid"
+            [attr.aria-describedby]="education.touched && education.invalid ? 'education-error' : null"
+          >
+            <option value="" disabled>Select education level</option>
+            <option *ngFor="let opt of educationOptions" [value]="opt">{{ opt }}</option>
+          </select>
+          <div
+            *ngIf="education.touched && education.errors?.['required']"
+            id="education-error"
+            class="field-error"
+            role="alert"
+          >
+            Education is required
+          </div>
+        </div>
+
+        <!-- Role -->
+        <div class="form-field">
+          <label for="role">Role</label>
+          <select
+            id="role"
+            formControlName="role"
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="role.touched && role.invalid"
+            [attr.aria-describedby]="role.touched && role.invalid ? 'role-error' : null"
+          >
+            <option value="" disabled>Select role</option>
+            <option *ngFor="let opt of roleOptions" [value]="opt">{{ opt }}</option>
+          </select>
+          <div
+            *ngIf="role.touched && role.errors?.['required']"
+            id="role-error"
+            class="field-error"
+            role="alert"
+          >
+            Role is required
+          </div>
+        </div>
+      </div>
+
+      <!-- Button row -->
+      <div class="button-row">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="onCancel()"
+          [disabled]="isSubmitting"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="isSubmitting"
+        >
+          <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update User' : 'Create User' }}</span>
+          <span *ngIf="isSubmitting" class="btn-loading">
+            <svg
+              class="spinner"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" />
+            </svg>
+            {{ isEditMode ? 'Updating…' : 'Creating…' }}
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

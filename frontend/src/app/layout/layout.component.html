@@ -1,0 +1,19 @@
+<app-header (toggleSidebar)="toggleSidebar()"></app-header>
+
+<div class="layout-container">
+  <aside
+    class="sidebar"
+    [class.collapsed]="sidebarCollapsed"
+    role="complementary"
+    aria-label="Sidebar navigation"
+  >
+    <app-sidebar
+      [collapsed]="sidebarCollapsed"
+      (closeSidebar)="toggleSidebar()"
+    ></app-sidebar>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

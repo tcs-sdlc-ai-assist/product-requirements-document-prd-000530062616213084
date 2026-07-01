@@ -1,0 +1,58 @@
+<div class="pagination-container" *ngIf="totalItems > 0">
+  <!-- Left: Showing X-Y of N -->
+  <div class="pagination-info">
+    <span class="info-text">Showing {{ startItem }}-{{ endItem }} of {{ totalItems }}</span>
+  </div>
+
+  <!-- Center: Page numbers -->
+  <nav class="pagination-nav" aria-label="Pagination">
+    <button
+      class="page-btn nav-btn"
+      [disabled]="currentPage <= 1"
+      (click)="goToPage(currentPage - 1)"
+      aria-label="Previous page"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <ng-container *ngFor="let page of pages">
+      <span *ngIf="page === '...'" class="page-ellipsis">…</span>
+      <button
+        *ngIf="page !== '...'"
+        class="page-btn"
+        [class.active]="page === currentPage"
+        [attr.aria-current]="page === currentPage ? 'page' : null"
+        [attr.aria-label]="'Page ' + page"
+        (click)="goToPage(page)"
+      >
+        {{ page }}
+      </button>
+    </ng-container>
+
+    <button
+      class="page-btn nav-btn"
+      [disabled]="currentPage >= totalPages"
+      (click)="goToPage(currentPage + 1)"
+      aria-label="Next page"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Right: Page size selector -->
+  <div class="pagination-size">
+    <label for="pageSizeSelect" class="sr-only">Items per page</label>
+    <select
+      id="pageSizeSelect"
+      [ngModel]="pageSize"
+      (ngModelChange)="changePageSize($event)"
+      aria-label="Items per page"
+    >
+      <option *ngFor="let opt of pageSizeOptions" [ngValue]="opt">{{ opt }} / page</option>
+    </select>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+/* ============================================================
+   StatusBadge — Small tonal badge with role="status"
+   ============================================================ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: var(--leading-normal, 1.5);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.active {
+  background-color: var(--color-success-light, #f0fdf4);
+  color: var(--color-success, #16a34a);
+}
+
+.inactive {
+  background-color: var(--color-error-light, #fef2f2);
+  color: var(--color-error, #dc2626);
+}
